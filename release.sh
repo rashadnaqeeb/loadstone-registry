@@ -15,9 +15,10 @@
 # (`version` in Loadstone's Cargo.toml). The tag is v<that version>.
 #
 # Usage:
-#   ./release.sh [--ref <loadstone branch, tag or commit>] [--notes-file <file>] [--dry-run]
+#   ./release.sh [--repo <owner/name>] [--ref <loadstone branch, tag or commit>] [--notes-file <file>] [--dry-run]
 #
-#   --ref         Loadstone to build, from github.com/bradjrenshaw/loadstone (default: master)
+#   --repo        GitHub repository to build Loadstone from (default: bradjrenshaw/loadstone)
+#   --ref         Loadstone to build, a branch, tag or commit in that repository (default: master)
 #   --notes-file  Release notes in Markdown (default: one line naming the Loadstone version)
 #   --dry-run     Build, sign, notarize and check everything, leave it in dist/, publish nothing
 #
@@ -37,7 +38,7 @@ bundle_id="com.rashad.accessmods"
 exe_name="RashadsAccessMods.exe"
 dmg_name="RashadsAccessMods.dmg"
 repo_slug="rashadnaqeeb/loadstone-registry"
-upstream="bradjrenshaw/loadstone"
+loadstone_repo="bradjrenshaw/loadstone"
 identity="${SIGN_IDENTITY:-Developer ID Application: Rashad Naqeeb (D5L87433H8)}"
 notary_profile="${NOTARY_PROFILE:-notary}"
 loadstone_dir="${LOADSTONE_DIR:-$here/../loadstone}"
@@ -49,6 +50,7 @@ notes_file=""
 dry_run=false
 while [ $# -gt 0 ]; do
     case "$1" in
+        --repo) loadstone_repo="$2"; shift 2 ;;
         --ref) ref="$2"; shift 2 ;;
         --notes-file) notes_file="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
         --dry-run) dry_run=true; shift ;;
@@ -81,16 +83,16 @@ git -C "$here" fetch -q origin
     || fail "This repo isn't level with origin/main; push or pull first."
 
 # --- Which Loadstone ---------------------------------------------------------
-git -C "$loadstone_dir" fetch -q origin --tags
-sha="$(git -C "$loadstone_dir" rev-parse -q --verify "origin/$ref^{commit}" 2>/dev/null \
-    || git -C "$loadstone_dir" rev-parse -q --verify "$ref^{commit}" 2>/dev/null)" \
-    || fail "Loadstone ref not found: $ref"
-gh api "repos/$upstream/commits/$sha" --jq .sha >/dev/null 2>&1 \
-    || fail "Loadstone commit $sha isn't on github.com/$upstream, so GitHub can't build it."
+# Fetched from the repository GitHub will build from, so the Mac app is built
+# from exactly the commit the Windows runner checks out.
+sha="$(gh api "repos/$loadstone_repo/commits/$ref" --jq .sha 2>/dev/null)" \
+    || fail "Loadstone ref $ref not found on github.com/$loadstone_repo"
+git -C "$loadstone_dir" fetch -q "https://github.com/$loadstone_repo.git" "$sha" \
+    || fail "Couldn't fetch $sha from github.com/$loadstone_repo"
 version="$(git -C "$loadstone_dir" show "$sha:Cargo.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)"
 [ -n "$version" ] || fail "No version in Loadstone's Cargo.toml at $sha"
 tag="v$version"
-echo "   Loadstone $version at ${sha:0:10}, tag $tag"
+echo "   Loadstone $version at ${sha:0:10} ($loadstone_repo), tag $tag"
 if gh release view "$tag" -R "$repo_slug" >/dev/null 2>&1; then
     msg="$tag is already released. Running copies update only to a newer Loadstone version, so this needs one."
     if $dry_run; then echo "   WARNING: $msg"; else fail "$msg"; fi
@@ -99,7 +101,7 @@ fi
 # --- Start the Windows build on GitHub ----------------------------------------
 step "Starting the Windows build on GitHub"
 started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-gh workflow run build-windows.yml -R "$repo_slug" --ref main -f loadstone-ref="$sha" >/dev/null
+gh workflow run build-windows.yml -R "$repo_slug" --ref main -f loadstone-repo="$loadstone_repo" -f loadstone-ref="$sha" >/dev/null
 run_id=""
 for _ in $(seq 1 30); do
     run_id="$(gh run list -R "$repo_slug" --workflow build-windows.yml --event workflow_dispatch -L 10 \
@@ -230,7 +232,7 @@ PY
 if [ -n "$notes_file" ]; then
     cp "$notes_file" "$work/notes.md"
 else
-    echo "$app_name, built from Loadstone $version (${sha:0:10})." > "$work/notes.md"
+    echo "$app_name, built from Loadstone $version ($loadstone_repo ${sha:0:10})." > "$work/notes.md"
 fi
 
 if $dry_run; then

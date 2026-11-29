@@ -1,28 +1,58 @@
-# Build the Windows exe of Rashad's Access Mods on GitHub's runners, with
-# Loadstone's reusable workflow and this repo's loadstone-profile.json.
+# Build the Windows exe of Rashad's Access Mods on GitHub's runners, with this
+# repo's loadstone-profile.json baked in.
 #
 # release.sh starts this, waits for it, and downloads the `installer-windows`
-# artifact. The workflow also builds a macOS image, which release.sh ignores:
-# the Mac build is made, signed and notarized locally instead, so the signing
-# certificate never leaves the Mac.
+# artifact. The Mac app is built, signed and notarized locally instead, so the
+# signing certificate never leaves the Mac.
+#
+# This is the Windows job of Loadstone's reusable build-installer.yml, with the
+# Loadstone repository as an input: that workflow always checks out
+# bradjrenshaw/loadstone, and a release can need a commit that is only on a
+# fork (a version bump ahead of upstream, a fix not merged yet).
 
 name: Build Windows installer
 
 on:
   workflow_dispatch:
     inputs:
+      loadstone-repo:
+        description: Repository to build Loadstone from
+        type: string
+        default: bradjrenshaw/loadstone
       loadstone-ref:
         description: Loadstone commit to build (release.sh passes the one it builds the Mac app from)
         type: string
         default: master
 
 jobs:
-  installers:
-    uses: bradjrenshaw/loadstone/.github/workflows/build-installer.yml@master
-    with:
-      profile: loadstone-profile.json
-      windows-name: RashadsAccessMods
-      macos-name: RashadsAccessMods
-      bundle-id: com.rashad.accessmods
-      dmg-name: unsigned-ci-build.dmg
-      loadstone-ref: ${{ inputs.loadstone-ref }}
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.loadstone-repo }}
+          ref: ${{ inputs.loadstone-ref }}
+          path: loadstone
+      - uses: actions/checkout@v4
+        with:
+          path: caller
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/wx-static-mt
+          key: wx-3.2.8-windows-static-mt-v1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: loadstone
+          key: windows-crt-static
+      - name: Build
+        shell: pwsh
+        env:
+          LOADSTONE_WX_PREFIX: ${{ runner.temp }}/wx-static-mt
+        run: |
+          $profilePath = Join-Path $env:GITHUB_WORKSPACE "caller/loadstone-profile.json"
+          ./loadstone/scripts/build_windows_app.ps1 -ProfilePath $profilePath -Name RashadsAccessMods -Out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: out/RashadsAccessMods.exe
+          if-no-files-found: error
