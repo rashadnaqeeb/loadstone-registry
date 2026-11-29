@@ -209,8 +209,23 @@ manifest = {
 }
 json.dump(manifest, open(f"{out}/loadstone-release.json", "w"), indent=2)
 PY
-(cd "$build_tree" && cargo build -q --release -p loadstone-cli)
-"$build_tree/target/release/loadstone" validate "$out/loadstone-release.json"
+# `loadstone validate` checks mod releases (artifacts, install steps), which
+# this isn't. Check what self-update reads instead: one entry per platform,
+# each naming a file here with its hash and this Loadstone version.
+python3 -I - "$out" "$version" <<'PY' || fail "loadstone-release.json doesn't describe the built files."
+import hashlib, json, sys
+out, version = sys.argv[1:]
+manifest = json.load(open(f"{out}/loadstone-release.json"))
+entries = manifest["installers"]
+assert sorted(e["platform"] for e in entries) == ["macos", "windows"], "need one windows and one macos entry"
+for e in entries:
+    digest = hashlib.sha256(open(f"{out}/{e['file']}", "rb").read()).hexdigest()
+    assert e["sha256"] == digest, f"{e['file']}: hash mismatch"
+    assert e["loadstoneVersion"] == version, f"{e['file']}: version {e['loadstoneVersion']} != {version}"
+windows = next(e for e in entries if e["platform"] == "windows")
+assert manifest["installer"] == {k: v for k, v in windows.items() if k != "platform"}, "legacy installer block differs"
+print("   loadstone-release.json matches both files")
+PY
 
 if [ -n "$notes_file" ]; then
     cp "$notes_file" "$work/notes.md"
