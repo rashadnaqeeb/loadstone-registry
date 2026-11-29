@@ -1,0 +1,28 @@
+# Build the Windows exe of Rashad's Access Mods on GitHub's runners, with
+# Loadstone's reusable workflow and this repo's loadstone-profile.json.
+#
+# release.sh starts this, waits for it, and downloads the `installer-windows`
+# artifact. The workflow also builds a macOS image, which release.sh ignores:
+# the Mac build is made, signed and notarized locally instead, so the signing
+# certificate never leaves the Mac.
+
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      loadstone-ref:
+        description: Loadstone commit to build (release.sh passes the one it builds the Mac app from)
+        type: string
+        default: master
+
+jobs:
+  installers:
+    uses: bradjrenshaw/loadstone/.github/workflows/build-installer.yml@master
+    with:
+      profile: loadstone-profile.json
+      windows-name: RashadsAccessMods
+      macos-name: RashadsAccessMods
+      bundle-id: com.rashad.accessmods
+      dmg-name: unsigned-ci-build.dmg
+      loadstone-ref: ${{ inputs.loadstone-ref }}

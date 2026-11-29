@@ -3,5 +3,5 @@
   "title": "Rashad's Access Mods",
   "registries": ["github:rashadnaqeeb/loadstone-registry"],
   "lockRegistries": true,
-  "updateSource": "github:rashadnaqeeb/loadstone"
+  "updateSource": "github:rashadnaqeeb/loadstone-registry"
 }

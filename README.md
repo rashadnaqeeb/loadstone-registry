@@ -13,13 +13,21 @@ links to this one, so a mod added here reaches everyone using it.
 - Civ V Access, for Civilization V: github.com/rashadnaqeeb/Civ-V-Access
 - Hand of Fate Access, for Hand of Fate: github.com/rashadnaqeeb/hand-of-fate-access
 
-`loadstone-profile.json` brands a Loadstone build as a manager for exactly these mods. Build it
-from the Loadstone checkout:
+`loadstone-profile.json` brands a Loadstone build as "Rashad's Access Mods", a manager for
+exactly these mods. It updates itself from this repo's releases.
 
-```
-scripts/build_macos_app.sh --profile ../loadstone-registry/loadstone-profile.json \
-    --name "Rashad's Access Mods" --bundle-id com.rashad.accessmods --out dist --dmg dist/AccessMods.dmg
-```
+## Releasing the app
+
+On the Mac, `./release.sh` builds the Windows exe on GitHub's runners and the Mac app locally from
+the same Loadstone commit. It signs the Mac app with the Developer ID certificate, then notarizes
+and staples both the app and its disk image. It publishes release `v<Loadstone version>` with the
+exe, the dmg and a `loadstone-release.json` listing both, then downloads them back to check them.
+`--dry-run` does all of that except publishing and leaves the files in `dist/`. `--ref` picks the
+Loadstone branch, tag or commit (default `master`), and `--notes-file` gives release notes.
+
+Running copies update only to a newer Loadstone version, so a new release needs Loadstone's version
+to have gone up. The Windows exe is not signed. The script needs the Loadstone checkout beside this
+repo (or `LOADSTONE_DIR`), and the notarytool keychain profile `notary` (or `NOTARY_PROFILE`).
 
 To list another mod, add a link file naming its repository and the package ids it provides, and
 check it with `loadstone validate loadstone-packages`.
