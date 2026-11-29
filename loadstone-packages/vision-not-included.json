@@ -1,0 +1,5 @@
+{
+  "kind": "link",
+  "source": "github:rashadnaqeeb/VisionNotIncluded",
+  "packages": ["vision-not-included", "oxygen-not-included"]
+}

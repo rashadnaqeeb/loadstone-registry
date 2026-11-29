@@ -1,0 +1,5 @@
+{
+  "kind": "link",
+  "source": "github:rashadnaqeeb/NonVisualCalculus",
+  "packages": ["non-visual-calculus", "disco-elysium"]
+}

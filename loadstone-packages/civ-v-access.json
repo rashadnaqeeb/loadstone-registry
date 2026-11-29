@@ -1,0 +1,5 @@
+{
+  "kind": "link",
+  "source": "github:rashadnaqeeb/Civ-V-Access",
+  "packages": ["civ-v-access", "civilization-v"]
+}
