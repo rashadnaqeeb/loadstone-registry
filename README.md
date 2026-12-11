@@ -7,7 +7,7 @@ changes when a mod releases. The community registry, github.com/bradjrenshaw/loa
 links to this one, so a mod added here reaches everyone using it.
 
 - Non-Visual Calculus, for Disco Elysium: github.com/rashadnaqeeb/NonVisualCalculus
-- ATS Accessibility, for Against the Storm: github.com/rashadnaqeeb/ats-accessibility-mod
+- Stormwatcher, for Against the Storm: github.com/rashadnaqeeb/stormwatcher
 - Brante Access, for The Life and Suffering of Sir Brante: github.com/rashadnaqeeb/brante-access
 - Vision Not Included, for Oxygen Not Included: github.com/rashadnaqeeb/VisionNotIncluded
 - Civ V Access, for Civilization V: github.com/rashadnaqeeb/Civ-V-Access

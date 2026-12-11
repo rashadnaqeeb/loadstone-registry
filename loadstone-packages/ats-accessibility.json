@@ -1,5 +1,5 @@
 {
   "kind": "link",
-  "source": "github:rashadnaqeeb/ats-accessibility-mod",
+  "source": "github:rashadnaqeeb/stormwatcher",
   "packages": ["ats-accessibility", "against-the-storm"]
 }
