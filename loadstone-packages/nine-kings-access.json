@@ -1,0 +1,5 @@
+{
+  "kind": "link",
+  "source": "github:rashadnaqeeb/9kings-access",
+  "packages": ["nine-kings-access", "nine-kings"]
+}
