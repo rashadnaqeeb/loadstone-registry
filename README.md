@@ -13,6 +13,7 @@ links to this one, so a mod added here reaches everyone using it.
 - Civ V Access, for Civilization V: github.com/rashadnaqeeb/Civ-V-Access
 - Hand of Fate Access, for Hand of Fate: github.com/rashadnaqeeb/hand-of-fate-access
 - 9 Kings Access, for 9 Kings: github.com/rashadnaqeeb/9kings-access
+- Banner Saga Access, for The Banner Saga 1, 2 and 3: github.com/rashadnaqeeb/banner-saga-access
 
 `loadstone-profile.json` brands a Loadstone build as "Rashad's Access Mods", a manager for
 exactly these mods. It updates itself from this repo's releases.

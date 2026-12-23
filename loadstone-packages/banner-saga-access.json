@@ -1,0 +1,5 @@
+{
+  "kind": "link",
+  "source": "github:rashadnaqeeb/banner-saga-access",
+  "packages": ["banner-saga-access", "banner-saga"]
+}
